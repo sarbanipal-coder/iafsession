@@ -3,290 +3,1049 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Snake Game - 6 Rounds</title>
+  <title>Pictionary</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
       background: #1a1a2e;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      font-family: 'Courier New', monospace;
+      font-family: 'Segoe UI', sans-serif;
       color: #e0e0e0;
+      min-height: 100vh;
     }
-    h1 { color: #4caf50; font-size: 2rem; margin-bottom: 10px; letter-spacing: 2px; }
-    #info {
-      display: flex;
-      gap: 40px;
-      margin-bottom: 10px;
-      font-size: 1.1rem;
+
+    /* ── SCREENS ── */
+    .screen { display: none; }
+    .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+
+    /* ── LOBBY ── */
+    #lobby {
+      gap: 20px;
+      padding: 40px 20px;
     }
-    #info span { color: #a5d6a7; }
-    #info b { color: #ffffff; }
-    canvas {
-      border: 3px solid #4caf50;
-      border-radius: 4px;
-      box-shadow: 0 0 20px #4caf5066;
-      background: #0d1b0d;
+    #lobby h1 {
+      font-size: 3.5rem;
+      color: #f9a825;
+      text-shadow: 0 0 20px #f9a82566;
+      letter-spacing: 4px;
     }
-    #overlay {
-      position: absolute;
+    #lobby p { color: #aaa; font-size: 1rem; }
+    .player-setup {
+      background: #16213e;
+      border-radius: 12px;
+      padding: 24px 32px;
+      width: min(500px, 90vw);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
       gap: 16px;
-      text-align: center;
     }
-    #overlay h2 { font-size: 2rem; color: #4caf50; }
-    #overlay p  { font-size: 1.1rem; color: #a5d6a7; }
-    #overlay button {
-      padding: 12px 32px;
-      font-size: 1rem;
-      background: #4caf50;
-      color: #0d1b0d;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: bold;
-      letter-spacing: 1px;
-      transition: background 0.2s;
-    }
-    #overlay button:hover { background: #81c784; }
-    #round-bar {
+    .player-setup h2 { color: #f9a825; font-size: 1.2rem; margin-bottom: 4px; }
+    .player-row {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
+      align-items: center;
     }
-    .round-pip {
-      width: 20px; height: 20px;
-      border-radius: 50%;
-      border: 2px solid #4caf50;
+    .player-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 2px solid #2a3a5e;
+      background: #0f3460;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .player-row input:focus { border-color: #f9a825; }
+    .btn-remove {
+      background: #c0392b;
+      border: none;
+      color: #fff;
+      width: 32px; height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-add {
       background: transparent;
+      border: 2px dashed #2a3a5e;
+      color: #aaa;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-add:hover { border-color: #f9a825; color: #f9a825; }
+
+    .settings-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .settings-row label { color: #aaa; font-size: 0.9rem; }
+    .settings-row select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 2px solid #2a3a5e;
+      background: #0f3460;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 14px 40px;
+      background: #f9a825;
+      color: #1a1a2e;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { background: #ffd54f; transform: scale(1.03); }
+    .btn-primary:disabled { background: #555; cursor: not-allowed; transform: none; }
+
+    /* ── WORD PICK ── */
+    #word-pick {
+      gap: 24px;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    #word-pick h2 { font-size: 1.4rem; color: #aaa; }
+    #word-pick .drawer-name { color: #f9a825; font-size: 2rem; font-weight: 700; }
+    .word-cards {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .word-card {
+      background: #16213e;
+      border: 2px solid #2a3a5e;
+      border-radius: 12px;
+      padding: 20px 32px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #fff;
+      min-width: 140px;
+      text-align: center;
+    }
+    .word-card:hover { border-color: #f9a825; color: #f9a825; transform: translateY(-4px); background: #0f3460; }
+
+    /* ── GAME ── */
+    #game {
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Left panel */
+    #left-panel {
+      width: 200px;
+      background: #16213e;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 12px;
+      border-right: 2px solid #2a3a5e;
+    }
+    #left-panel h3 { color: #f9a825; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+
+    .scoreboard { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .score-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0f3460;
+      font-size: 0.9rem;
       transition: background 0.3s;
     }
-    .round-pip.done { background: #4caf50; }
-    .round-pip.current { background: #81c784; box-shadow: 0 0 6px #4caf50; }
+    .score-entry.drawing { background: #f9a825; color: #1a1a2e; font-weight: 700; }
+    .score-entry.guessed { background: #27ae60; color: #fff; }
+    .score-entry .pname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .score-entry .pts { font-weight: 700; margin-left: 6px; }
+
+    /* Center canvas area */
+    #center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      background: #1a1a2e;
+      min-width: 0;
+    }
+
+    #top-bar {
+      width: 100%;
+      background: #16213e;
+      border-bottom: 2px solid #2a3a5e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      gap: 16px;
+    }
+    #word-display {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #f9a825;
+      flex: 1;
+      text-align: center;
+    }
+    #timer-display {
+      font-size: 1.6rem;
+      font-weight: 700;
+      min-width: 48px;
+      text-align: center;
+      color: #fff;
+    }
+    #timer-display.urgent { color: #e74c3c; animation: pulse 0.5s infinite alternate; }
+    @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+    #round-info { font-size: 0.9rem; color: #aaa; min-width: 80px; }
+
+    #canvas-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 16px;
+    }
+    #drawCanvas {
+      border: 3px solid #2a3a5e;
+      border-radius: 8px;
+      background: #fff;
+      cursor: crosshair;
+      touch-action: none;
+      max-width: 100%;
+    }
+    #drawCanvas.readonly { cursor: default; }
+
+    /* Toolbar */
+    #toolbar {
+      width: 100%;
+      background: #16213e;
+      border-top: 2px solid #2a3a5e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+    }
+    .color-btn {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .color-btn.active { border-color: #fff; transform: scale(1.25); }
+    .size-btn {
+      background: #0f3460;
+      border: 2px solid #2a3a5e;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+    .size-btn.active { border-color: #f9a825; color: #f9a825; }
+    .tool-sep { width: 2px; height: 28px; background: #2a3a5e; margin: 0 4px; }
+    .btn-clear {
+      margin-left: auto;
+      background: #c0392b;
+      border: none;
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .btn-clear:hover { background: #e74c3c; }
+
+    /* Right panel */
+    #right-panel {
+      width: 240px;
+      background: #16213e;
+      border-left: 2px solid #2a3a5e;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+    #chat-header {
+      padding: 12px 16px;
+      border-bottom: 2px solid #2a3a5e;
+      color: #f9a825;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chat-msg {
+      background: #0f3460;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      word-break: break-word;
+    }
+    .chat-msg .sender { color: #f9a825; font-weight: 700; margin-right: 4px; }
+    .chat-msg.correct { background: #1e6634; color: #fff; }
+    .chat-msg.system { background: #2a3a5e; color: #aaa; font-style: italic; }
+    #chat-form {
+      display: flex;
+      border-top: 2px solid #2a3a5e;
+    }
+    #chat-input {
+      flex: 1;
+      padding: 10px 12px;
+      background: #0f3460;
+      border: none;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    #chat-input::placeholder { color: #555; }
+    #chat-send {
+      background: #f9a825;
+      border: none;
+      color: #1a1a2e;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    #chat-send:hover { background: #ffd54f; }
+
+    /* ── ROUND END ── */
+    #round-end {
+      gap: 20px;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    #round-end h2 { font-size: 2rem; color: #f9a825; }
+    #round-end .revealed-word { font-size: 1.5rem; color: #fff; }
+    #round-end .revealed-word span { color: #f9a825; font-weight: 700; }
+    .result-list {
+      background: #16213e;
+      border-radius: 12px;
+      padding: 16px 24px;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #2a3a5e;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-row .gain { color: #27ae60; font-weight: 700; }
+
+    /* ── GAME OVER ── */
+    #game-over {
+      gap: 24px;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    #game-over h1 { font-size: 3rem; color: #f9a825; }
+    .winner-banner {
+      font-size: 1.4rem;
+      color: #fff;
+    }
+    .winner-banner strong { color: #f9a825; font-size: 1.8rem; }
+    .final-scores {
+      background: #16213e;
+      border-radius: 12px;
+      padding: 20px 32px;
+      min-width: 320px;
+    }
+    .final-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      padding: 8px 0;
+      border-bottom: 1px solid #2a3a5e;
+    }
+    .final-row:last-child { border-bottom: none; }
+    .final-row.top { color: #f9a825; font-weight: 700; font-size: 1.25rem; }
+    .final-row .rank { width: 30px; color: #aaa; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      #left-panel { width: 120px; }
+      #right-panel { width: 180px; }
+    }
+    @media (max-width: 520px) {
+      #game { flex-direction: column; }
+      #left-panel, #right-panel { width: 100%; height: auto; flex-direction: row; border: none; border-bottom: 2px solid #2a3a5e; }
+      #left-panel { overflow-x: auto; }
+      .scoreboard { flex-direction: row; }
+      #right-panel { height: 220px; }
+    }
+
+    /* Overlay for "You are drawing" or "waiting" */
+    #canvas-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      flex-direction: column;
+      gap: 12px;
+      color: #fff;
+      font-size: 1.2rem;
+      text-align: center;
+      padding: 20px;
+    }
+    #canvas-overlay.show { display: flex; }
+    #canvas-overlay .big { font-size: 2rem; font-weight: 700; color: #f9a825; }
   </style>
 </head>
 <body>
-  <h1>SNAKE</h1>
-  <div id="info">
-    <div><span>Round: </span><b id="round-display">1 / 6</b></div>
-    <div><span>Score: </span><b id="score-display">0</b></div>
-    <div><span>High: </span><b id="high-display">0</b></div>
+
+<!-- ═══════════════ LOBBY ═══════════════ -->
+<div id="lobby" class="screen active">
+  <h1>PICTIONARY</h1>
+  <p>Draw, guess, and have fun!</p>
+
+  <div class="player-setup">
+    <h2>Players</h2>
+    <div id="player-list"></div>
+    <button class="btn-add" id="btn-add-player">+ Add Player</button>
+
+    <div class="settings-row">
+      <label>Rounds:</label>
+      <select id="rounds-select">
+        <option value="3">3</option>
+        <option value="5" selected>5</option>
+        <option value="8">8</option>
+      </select>
+      <label>Draw time:</label>
+      <select id="time-select">
+        <option value="60">60s</option>
+        <option value="90" selected>90s</option>
+        <option value="120">120s</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" id="btn-start">START GAME</button>
   </div>
-  <div style="position:relative">
-    <canvas id="canvas" width="400" height="400"></canvas>
-    <div id="overlay">
-      <h2 id="overlay-title">SNAKE</h2>
-      <p id="overlay-msg">Eat food to score. 6 rounds total.<br>Arrow keys or WASD to move.</p>
-      <button id="overlay-btn">START</button>
+</div>
+
+<!-- ═══════════════ WORD PICK ═══════════════ -->
+<div id="word-pick" class="screen">
+  <h2>It's your turn to draw,</h2>
+  <div class="drawer-name" id="pick-drawer-name"></div>
+  <p style="color:#aaa">Pick a word to draw:</p>
+  <div class="word-cards" id="word-cards"></div>
+</div>
+
+<!-- ═══════════════ GAME ═══════════════ -->
+<div id="game" class="screen">
+
+  <!-- Left: scoreboard -->
+  <div id="left-panel">
+    <h3>Scores</h3>
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+
+  <!-- Center: canvas + toolbar -->
+  <div id="center">
+    <div id="top-bar">
+      <div id="round-info">Round 1/5</div>
+      <div id="word-display"></div>
+      <div id="timer-display">90</div>
+    </div>
+
+    <div id="canvas-wrap">
+      <canvas id="drawCanvas" width="640" height="440"></canvas>
+      <div id="canvas-overlay">
+        <div class="big" id="overlay-msg"></div>
+        <div id="overlay-sub"></div>
+      </div>
+    </div>
+
+    <div id="toolbar">
+      <!-- Colors -->
+      <div id="color-palette"></div>
+      <div class="tool-sep"></div>
+      <!-- Sizes -->
+      <button class="size-btn active" data-size="4">S</button>
+      <button class="size-btn" data-size="10">M</button>
+      <button class="size-btn" data-size="20">L</button>
+      <button class="size-btn" data-size="40">XL</button>
+      <div class="tool-sep"></div>
+      <button class="size-btn" id="btn-eraser">Eraser</button>
+      <button class="btn-clear" id="btn-clear">Clear</button>
     </div>
   </div>
-  <div id="round-bar">
-    <div class="round-pip current" id="pip-0"></div>
-    <div class="round-pip" id="pip-1"></div>
-    <div class="round-pip" id="pip-2"></div>
-    <div class="round-pip" id="pip-3"></div>
-    <div class="round-pip" id="pip-4"></div>
-    <div class="round-pip" id="pip-5"></div>
+
+  <!-- Right: chat / guesses -->
+  <div id="right-panel">
+    <div id="chat-header">Guesses</div>
+    <div id="chat-messages"></div>
+    <form id="chat-form">
+      <input id="chat-input" type="text" placeholder="Type your guess..." autocomplete="off" maxlength="80">
+      <button id="chat-send" type="submit">Go</button>
+    </form>
   </div>
+</div>
 
-  <script>
-    const COLS = 20, ROWS = 20, CELL = 20;
-    const TOTAL_ROUNDS = 6;
-    const FOOD_PER_ROUND = 5;  // eat 5 food to advance round
+<!-- ═══════════════ ROUND END ═══════════════ -->
+<div id="round-end" class="screen">
+  <h2 id="re-title">Time's Up!</h2>
+  <div class="revealed-word">The word was: <span id="re-word"></span></div>
+  <div class="result-list" id="re-list"></div>
+  <button class="btn-primary" id="btn-next-round">Next Round</button>
+</div>
 
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const overlay = document.getElementById('overlay');
-    const overlayTitle = document.getElementById('overlay-title');
-    const overlayMsg = document.getElementById('overlay-msg');
-    const overlayBtn = document.getElementById('overlay-btn');
-    const roundDisplay = document.getElementById('round-display');
-    const scoreDisplay = document.getElementById('score-display');
-    const highDisplay = document.getElementById('high-display');
+<!-- ═══════════════ GAME OVER ═══════════════ -->
+<div id="game-over" class="screen">
+  <h1>GAME OVER</h1>
+  <div class="winner-banner">Winner: <strong id="go-winner"></strong></div>
+  <div class="final-scores" id="go-scores"></div>
+  <button class="btn-primary" id="btn-play-again">Play Again</button>
+</div>
 
-    let snake, dir, nextDir, food, score, round, foodEaten, highScore, gameLoop, state;
+<script>
+// ════════════════════════════════════════════════
+//  WORD BANK
+// ════════════════════════════════════════════════
+const WORDS = [
+  // Animals
+  'cat','dog','elephant','giraffe','penguin','shark','butterfly','octopus','dragon','unicorn',
+  // Objects
+  'umbrella','telephone','bicycle','lighthouse','telescope','microphone','keyboard','lantern','volcano','tornado',
+  // Food
+  'pizza','spaghetti','watermelon','donut','sushi','hamburger','popcorn','ice cream','broccoli','pretzel',
+  // Actions / concepts
+  'flying','swimming','dancing','sleeping','surfing','crying','laughing','reading','running','cooking',
+  // Places
+  'beach','jungle','castle','spaceship','library','cemetery','igloo','skyscraper','cave','desert',
+  // Misc
+  'rainbow','lightning','snowman','fireworks','treasure','compass','anchor','telescope','hourglass','crown'
+];
 
-    highScore = 0;
+function pickWords(n = 3) {
+  const pool = [...WORDS];
+  const picked = [];
+  while (picked.length < n) {
+    const i = Math.floor(Math.random() * pool.length);
+    picked.push(pool.splice(i, 1)[0]);
+  }
+  return picked;
+}
 
-    function updatePips() {
-      for (let i = 0; i < TOTAL_ROUNDS; i++) {
-        const pip = document.getElementById('pip-' + i);
-        pip.className = 'round-pip';
-        if (i < round - 1) pip.classList.add('done');
-        else if (i === round - 1) pip.classList.add('current');
-      }
-    }
+// ════════════════════════════════════════════════
+//  GAME STATE
+// ════════════════════════════════════════════════
+const state = {
+  players: [],       // [{name, score}]
+  totalRounds: 5,
+  drawTime: 90,
+  currentRound: 1,
+  turnIndex: 0,      // which player is drawing
+  currentWord: '',
+  timerVal: 90,
+  timerInterval: null,
+  guessedPlayers: new Set(), // player indices who guessed correctly
+  roundScores: [],           // [{name, gain}]
+};
 
-    function initRound() {
-      const mid = Math.floor(COLS / 2);
-      snake = [
-        {x: mid, y: mid},
-        {x: mid - 1, y: mid},
-        {x: mid - 2, y: mid}
-      ];
-      dir = {x: 1, y: 0};
-      nextDir = {x: 1, y: 0};
-      foodEaten = 0;
-      spawnFood();
-      roundDisplay.textContent = round + ' / ' + TOTAL_ROUNDS;
-      updatePips();
-    }
+// ════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
 
-    function spawnFood() {
-      let pos;
-      do {
-        pos = {x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS)};
-      } while (snake.some(s => s.x === pos.x && s.y === pos.y));
-      food = pos;
-    }
+// ════════════════════════════════════════════════
+//  LOBBY
+// ════════════════════════════════════════════════
+const defaultPlayers = ['Alice', 'Bob', 'Charlie'];
 
-    function getSpeed() {
-      return Math.max(80, 200 - (round - 1) * 20);
-    }
+function buildLobby() {
+  const list = document.getElementById('player-list');
+  list.innerHTML = '';
+  state.players = defaultPlayers.map(n => ({ name: n, score: 0 }));
+  renderPlayerList();
+}
 
-    function startGame() {
-      score = 0;
-      round = 1;
-      scoreDisplay.textContent = score;
-      overlay.style.display = 'none';
-      state = 'playing';
-      initRound();
-      if (gameLoop) clearInterval(gameLoop);
-      gameLoop = setInterval(tick, getSpeed());
-    }
-
-    function nextRound() {
-      round++;
-      if (round > TOTAL_ROUNDS) {
-        endGame(true);
-        return;
-      }
-      clearInterval(gameLoop);
-      state = 'between';
-      overlayTitle.textContent = 'ROUND ' + (round - 1) + ' CLEAR!';
-      overlayMsg.textContent = 'Score: ' + score + '\nRound ' + round + ' is faster!';
-      overlayBtn.textContent = 'NEXT ROUND';
-      overlay.style.display = 'flex';
-    }
-
-    function endGame(won) {
-      clearInterval(gameLoop);
-      state = 'over';
-      if (score > highScore) highScore = score;
-      highDisplay.textContent = highScore;
-      if (won) {
-        overlayTitle.textContent = 'YOU WIN!';
-        overlayMsg.textContent = 'All 6 rounds complete!\nFinal Score: ' + score;
-      } else {
-        overlayTitle.textContent = 'GAME OVER';
-        overlayMsg.textContent = 'Round ' + round + ' / ' + TOTAL_ROUNDS + '\nScore: ' + score;
-      }
-      overlayBtn.textContent = 'PLAY AGAIN';
-      overlay.style.display = 'flex';
-    }
-
-    function tick() {
-      dir = nextDir;
-      const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
-
-      // wall collision
-      if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
-        endGame(false); return;
-      }
-      // self collision
-      if (snake.some(s => s.x === head.x && s.y === head.y)) {
-        endGame(false); return;
-      }
-
-      snake.unshift(head);
-
-      if (head.x === food.x && head.y === food.y) {
-        score += 10 * round;
-        scoreDisplay.textContent = score;
-        highDisplay.textContent = Math.max(score, highScore);
-        foodEaten++;
-        if (foodEaten >= FOOD_PER_ROUND) {
-          nextRound();
-          return;
-        }
-        spawnFood();
-      } else {
-        snake.pop();
-      }
-
-      draw();
-    }
-
-    function draw() {
-      ctx.fillStyle = '#0d1b0d';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // grid dots
-      ctx.fillStyle = '#1a3a1a';
-      for (let x = 0; x < COLS; x++) {
-        for (let y = 0; y < ROWS; y++) {
-          ctx.fillRect(x * CELL + 9, y * CELL + 9, 2, 2);
-        }
-      }
-
-      // food
-      ctx.fillStyle = '#ff5252';
-      ctx.shadowColor = '#ff5252';
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(food.x * CELL + CELL/2, food.y * CELL + CELL/2, CELL/2 - 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // snake
-      snake.forEach((seg, i) => {
-        const ratio = i / snake.length;
-        const g = Math.floor(200 - ratio * 80);
-        ctx.fillStyle = i === 0 ? '#69f07a' : `rgb(0, ${g}, 0)`;
-        ctx.shadowColor = i === 0 ? '#69f07a' : 'transparent';
-        ctx.shadowBlur = i === 0 ? 8 : 0;
-        const pad = i === 0 ? 1 : 2;
-        ctx.fillRect(seg.x * CELL + pad, seg.y * CELL + pad, CELL - pad*2, CELL - pad*2);
-      });
-      ctx.shadowBlur = 0;
-
-      // food progress bar
-      const barW = canvas.width - 20;
-      const barH = 5;
-      const barY = canvas.height - 8;
-      ctx.fillStyle = '#1a3a1a';
-      ctx.fillRect(10, barY, barW, barH);
-      ctx.fillStyle = '#4caf50';
-      ctx.fillRect(10, barY, barW * (foodEaten / FOOD_PER_ROUND), barH);
-    }
-
-    document.addEventListener('keydown', e => {
-      const keys = {
-        ArrowUp: {x:0,y:-1}, ArrowDown: {x:0,y:1},
-        ArrowLeft: {x:-1,y:0}, ArrowRight: {x:1,y:0},
-        w: {x:0,y:-1}, s: {x:0,y:1}, a: {x:-1,y:0}, d: {x:1,y:0}
-      };
-      const newDir = keys[e.key];
-      if (newDir) {
-        e.preventDefault();
-        if (newDir.x !== -dir.x || newDir.y !== -dir.y) nextDir = newDir;
-      }
+function renderPlayerList() {
+  const list = document.getElementById('player-list');
+  list.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+    row.innerHTML = `
+      <input type="text" value="${p.name}" placeholder="Player ${i+1}" data-i="${i}">
+      ${state.players.length > 2 ? `<button class="btn-remove" data-i="${i}">×</button>` : ''}
+    `;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      state.players[+e.target.dataset.i].name = e.target.value.trim() || `Player ${+e.target.dataset.i+1}`;
     });
-
-    overlayBtn.addEventListener('click', () => {
-      startGame();
+  });
+  list.querySelectorAll('.btn-remove').forEach(btn => {
+    btn.addEventListener('click', e => {
+      state.players.splice(+e.target.dataset.i, 1);
+      renderPlayerList();
     });
+  });
+  document.getElementById('btn-start').disabled = state.players.length < 2;
+}
 
-    // initial draw
-    ctx.fillStyle = '#0d1b0d';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  </script>
+document.getElementById('btn-add-player').addEventListener('click', () => {
+  if (state.players.length >= 8) return;
+  state.players.push({ name: `Player ${state.players.length + 1}`, score: 0 });
+  renderPlayerList();
+});
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  // Sync names from inputs
+  document.querySelectorAll('#player-list input').forEach(inp => {
+    state.players[+inp.dataset.i].name = inp.value.trim() || `Player ${+inp.dataset.i+1}`;
+  });
+  state.totalRounds = +document.getElementById('rounds-select').value;
+  state.drawTime    = +document.getElementById('time-select').value;
+  state.players.forEach(p => p.score = 0);
+  state.currentRound = 1;
+  state.turnIndex = 0;
+  startWordPick();
+});
+
+// ════════════════════════════════════════════════
+//  WORD PICK
+// ════════════════════════════════════════════════
+function startWordPick() {
+  const drawer = state.players[state.turnIndex];
+  document.getElementById('pick-drawer-name').textContent = drawer.name;
+  const cards = document.getElementById('word-cards');
+  cards.innerHTML = '';
+  const words = pickWords(3);
+  words.forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'word-card';
+    card.textContent = w;
+    card.addEventListener('click', () => beginTurn(w));
+    cards.appendChild(card);
+  });
+  showScreen('word-pick');
+}
+
+// ════════════════════════════════════════════════
+//  TURN / GAME SCREEN
+// ════════════════════════════════════════════════
+function beginTurn(word) {
+  state.currentWord = word;
+  state.guessedPlayers = new Set();
+  state.roundScores = state.players.map(p => ({ name: p.name, gain: 0 }));
+  state.timerVal = state.drawTime;
+
+  clearCanvas();
+  clearChat();
+  updateScoreboard();
+  updateWordDisplay();
+  updateRoundInfo();
+
+  // Toolbar always visible; canvas is only interactive for the drawer
+  const drawer = state.players[state.turnIndex];
+  const drawerIsDrawing = true; // in single-device mode everyone sees canvas
+  setCanvasMode(true); // drawer can draw
+
+  showScreen('game');
+  resizeCanvas();
+
+  // Show brief overlay for drawer
+  showCanvasOverlay(`You are drawing!`, `Word: ${word}\n(Others, look away while the drawer reads the word)`);
+  setTimeout(hideCanvasOverlay, 3000);
+
+  startTimer();
+}
+
+function updateWordDisplay() {
+  const wd = document.getElementById('word-display');
+  // show blanks for guessers, but in single-device mode show dashes
+  const blanks = state.currentWord.split('').map(c => c === ' ' ? ' / ' : '_ ').join('');
+  wd.textContent = blanks + `  (${state.currentWord.length} letters)`;
+}
+
+function updateRoundInfo() {
+  const turnName = state.players[state.turnIndex].name;
+  document.getElementById('round-info').textContent =
+    `Round ${state.currentRound}/${state.totalRounds} · ${turnName} draws`;
+}
+
+// ════════════════════════════════════════════════
+//  TIMER
+// ════════════════════════════════════════════════
+function startTimer() {
+  clearInterval(state.timerInterval);
+  document.getElementById('timer-display').classList.remove('urgent');
+  document.getElementById('timer-display').textContent = state.timerVal;
+
+  state.timerInterval = setInterval(() => {
+    state.timerVal--;
+    const td = document.getElementById('timer-display');
+    td.textContent = state.timerVal;
+    if (state.timerVal <= 10) td.classList.add('urgent');
+    if (state.timerVal <= 0) endTurn(false);
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = null;
+}
+
+// ════════════════════════════════════════════════
+//  SCOREBOARD
+// ════════════════════════════════════════════════
+function updateScoreboard() {
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'score-entry' +
+      (i === state.turnIndex ? ' drawing' : '') +
+      (state.guessedPlayers.has(i) ? ' guessed' : '');
+    div.innerHTML = `<span class="pname">${p.name}</span><span class="pts">${p.score}</span>`;
+    sb.appendChild(div);
+  });
+}
+
+// ════════════════════════════════════════════════
+//  CHAT / GUESSING
+// ════════════════════════════════════════════════
+function clearChat() {
+  document.getElementById('chat-messages').innerHTML = '';
+  addSystemMsg(`${state.players[state.turnIndex].name} is drawing... start guessing!`);
+}
+
+function addChatMsg(sender, text, cls = '') {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + cls;
+  if (sender) div.innerHTML = `<span class="sender">${sender}:</span>${text}`;
+  else div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addSystemMsg(text) {
+  addChatMsg('', text, 'system');
+}
+
+// Simple selector: player picks their name from a dropdown before guessing
+// (Single-device mode — each guesser types their name + guess)
+document.getElementById('chat-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const raw = document.getElementById('chat-input').value.trim();
+  if (!raw) return;
+  document.getElementById('chat-input').value = '';
+
+  // Format: "Name: guess" or just "guess" (assigned to current non-drawing player)
+  let guesserIdx = -1;
+  let guess = raw;
+
+  // Try to parse "Name: guess"
+  const colonIdx = raw.indexOf(':');
+  if (colonIdx > 0) {
+    const namePart = raw.slice(0, colonIdx).trim().toLowerCase();
+    const guessPart = raw.slice(colonIdx + 1).trim();
+    const found = state.players.findIndex(p => p.name.toLowerCase() === namePart);
+    if (found >= 0 && found !== state.turnIndex) {
+      guesserIdx = found;
+      guess = guessPart;
+    }
+  }
+
+  // Fall back: assign to first non-drawing, non-guessed player
+  if (guesserIdx < 0) {
+    guesserIdx = state.players.findIndex((_, i) => i !== state.turnIndex && !state.guessedPlayers.has(i));
+  }
+
+  if (guesserIdx < 0) { addChatMsg('?', raw); return; }
+
+  const guesser = state.players[guesserIdx];
+  const isCorrect = guess.toLowerCase().trim() === state.currentWord.toLowerCase().trim();
+
+  if (isCorrect) {
+    addChatMsg(guesser.name, '✓ Correct!', 'correct');
+    state.guessedPlayers.add(guesserIdx);
+
+    // Score: more points for guessing earlier
+    const timeLeft = state.timerVal;
+    const maxScore = 200;
+    const points = Math.max(50, Math.round(maxScore * (timeLeft / state.drawTime)));
+    state.players[guesserIdx].score += points;
+    state.roundScores[guesserIdx].gain += points;
+
+    // Drawer gets points per correct guesser
+    const drawerPoints = Math.round(points * 0.5);
+    state.players[state.turnIndex].score += drawerPoints;
+    state.roundScores[state.turnIndex].gain += drawerPoints;
+
+    updateScoreboard();
+    addSystemMsg(`${guesser.name} got it! +${points} pts`);
+
+    // If everyone (except drawer) guessed → end turn
+    const guessers = state.players.filter((_, i) => i !== state.turnIndex);
+    if (state.guessedPlayers.size >= guessers.length) {
+      setTimeout(() => endTurn(true), 800);
+    }
+  } else {
+    addChatMsg(guesser.name, guess);
+  }
+});
+
+// ════════════════════════════════════════════════
+//  END TURN → ROUND END SCREEN
+// ════════════════════════════════════════════════
+function endTurn(allGuessed) {
+  stopTimer();
+
+  document.getElementById('re-title').textContent = allGuessed ? 'Everyone got it!' : "Time's Up!";
+  document.getElementById('re-word').textContent = state.currentWord;
+
+  const list = document.getElementById('re-list');
+  list.innerHTML = '<div style="color:#f9a825;font-weight:700;margin-bottom:6px">This round:</div>';
+  state.players.forEach((p, i) => {
+    const gain = state.roundScores[i]?.gain ?? 0;
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    row.innerHTML = `<span>${p.name}</span><span class="gain">+${gain} → ${p.score}</span>`;
+    list.appendChild(row);
+  });
+
+  showScreen('round-end');
+}
+
+document.getElementById('btn-next-round').addEventListener('click', () => {
+  advanceTurn();
+});
+
+function advanceTurn() {
+  // Next turn
+  state.turnIndex = (state.turnIndex + 1) % state.players.length;
+
+  // Did we complete a full round?
+  if (state.turnIndex === 0) {
+    state.currentRound++;
+  }
+
+  if (state.currentRound > state.totalRounds) {
+    showGameOver();
+  } else {
+    startWordPick();
+  }
+}
+
+// ════════════════════════════════════════════════
+//  GAME OVER
+// ════════════════════════════════════════════════
+function showGameOver() {
+  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  document.getElementById('go-winner').textContent = sorted[0].name;
+
+  const container = document.getElementById('go-scores');
+  container.innerHTML = '';
+  sorted.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'final-row' + (i === 0 ? ' top' : '');
+    row.innerHTML = `<span class="rank">#${i+1}</span><span>${p.name}</span><span>${p.score} pts</span>`;
+    container.appendChild(row);
+  });
+
+  showScreen('game-over');
+}
+
+document.getElementById('btn-play-again').addEventListener('click', () => {
+  buildLobby();
+  showScreen('lobby');
+});
+
+// ════════════════════════════════════════════════
+//  CANVAS DRAWING
+// ════════════════════════════════════════════════
+const canvas  = document.getElementById('drawCanvas');
+const ctx     = canvas.getContext('2d');
+let painting  = false;
+let lastX = 0, lastY = 0;
+let brushColor = '#000000';
+let brushSize  = 4;
+let erasing    = false;
+let canDraw    = false;
+
+const COLORS = [
+  '#000000','#ffffff','#e74c3c','#e67e22','#f1c40f',
+  '#2ecc71','#1abc9c','#3498db','#9b59b6','#fd79a8',
+  '#636e72','#a29bfe','#6c5ce7','#00b894','#fdcb6e'
+];
+
+// Build color palette
+const palette = document.getElementById('color-palette');
+COLORS.forEach(c => {
+  const btn = document.createElement('div');
+  btn.className = 'color-btn' + (c === '#000000' ? ' active' : '');
+  btn.style.background = c;
+  btn.style.border = c === '#ffffff' ? '3px solid #555' : '';
+  btn.dataset.color = c;
+  btn.addEventListener('click', () => {
+    brushColor = c;
+    erasing = false;
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('btn-eraser').classList.remove('active');
+  });
+  palette.appendChild(btn);
+});
+
+// Size buttons
+document.querySelectorAll('.size-btn[data-size]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    brushSize = +btn.dataset.size;
+    document.querySelectorAll('.size-btn[data-size]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+document.getElementById('btn-eraser').addEventListener('click', function() {
+  erasing = !erasing;
+  this.classList.toggle('active', erasing);
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+});
+
+document.getElementById('btn-clear').addEventListener('click', clearCanvas);
+
+function clearCanvas() {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function setCanvasMode(drawable) {
+  canDraw = drawable;
+  canvas.classList.toggle('readonly', !drawable);
+  document.getElementById('toolbar').style.opacity = drawable ? '1' : '0.4';
+  document.getElementById('toolbar').style.pointerEvents = drawable ? 'auto' : 'none';
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width  / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top)  * scaleY
+  };
+}
+
+function startDraw(e) {
+  if (!canDraw) return;
+  e.preventDefault();
+  painting = true;
+  const {x, y} = getPos(e);
+  lastX = x; lastY = y;
+  ctx.beginPath();
+  ctx.arc(x, y, (erasing ? brushSize * 2 : brushSize) / 2, 0, Math.PI * 2);
+  ctx.fillStyle = erasing ? '#ffffff' : brushColor;
+  ctx.fill();
+}
+
+function draw(e) {
+  if (!painting || !canDraw) return;
+  e.preventDefault();
+  const {x, y} = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(x, y);
+  ctx.strokeStyle = erasing ? '#ffffff' : brushColor;
+  ctx.lineWidth   = erasing ? brushSize * 4 : brushSize;
+  ctx.lineCap     = 'round';
+  ctx.lineJoin    = 'round';
+  ctx.stroke();
+  lastX = x; lastY = y;
+}
+
+function stopDraw() { painting = false; }
+
+canvas.addEventListener('mousedown',  startDraw);
+canvas.addEventListener('mousemove',  draw);
+canvas.addEventListener('mouseup',    stopDraw);
+canvas.addEventListener('mouseleave', stopDraw);
+canvas.addEventListener('touchstart', startDraw, { passive: false });
+canvas.addEventListener('touchmove',  draw,      { passive: false });
+canvas.addEventListener('touchend',   stopDraw);
+
+// ════════════════════════════════════════════════
+//  CANVAS OVERLAY
+// ════════════════════════════════════════════════
+function showCanvasOverlay(big, sub) {
+  document.getElementById('overlay-msg').textContent = big;
+  document.getElementById('overlay-sub').textContent = sub;
+  document.getElementById('canvas-overlay').classList.add('show');
+}
+function hideCanvasOverlay() {
+  document.getElementById('canvas-overlay').classList.remove('show');
+}
+
+// ════════════════════════════════════════════════
+//  RESIZE CANVAS RESPONSIVELY
+// ════════════════════════════════════════════════
+function resizeCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  const maxW = wrap.clientWidth  - 32;
+  const maxH = wrap.clientHeight - 32;
+  const aspect = 640 / 440;
+  let w = Math.min(maxW, 640);
+  let h = w / aspect;
+  if (h > maxH) { h = maxH; w = h * aspect; }
+  canvas.style.width  = w + 'px';
+  canvas.style.height = h + 'px';
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+buildLobby();
+clearCanvas();
+</script>
 </body>
 </html>
