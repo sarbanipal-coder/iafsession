@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BanyanRoots — Top 20 Candidates</title>
+<style>
+  :root {
+    --bg: #f7f4ef;
+    --card: #fff;
+    --primary: #2d6a4f;
+    --primary-light: #52b788;
+    --accent: #e76f51;
+    --text: #1b1b1b;
+    --muted: #6b7280;
+    --border: #d6cfc4;
+    --row-hover: #f0faf4;
+    --completed: #d1fae5;
+    --active: #dbeafe;
+    --disha: #fef3c7;
+    --sthira: #ede9fe;
+    --score-hi: #2d6a4f;
+    --score-lo: #b7e4c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 24px 32px 20px;
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.5px; }
+  header p  { font-size: 0.9rem; opacity: 0.75; margin-top: 4px; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1300px; margin: 0 auto; padding: 24px 20px; }
+
+  /* ── STAT CARDS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .value { font-size: 1.8rem; font-weight: 700; color: var(--primary); line-height: 1; }
+  .stat-card .sub   { font-size: 0.8rem; color: var(--muted); }
+
+  /* ── CONTROLS ── */
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  .ctrl-group { display: flex; flex-direction: column; gap: 5px; }
+  .ctrl-group label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .ctrl-group select,
+  .ctrl-group input[type="range"],
+  .ctrl-group input[type="text"] {
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    min-width: 140px;
+  }
+  .ctrl-group select:focus,
+  .ctrl-group input:focus { border-color: var(--primary-light); }
+  .ctrl-group input[type="range"] { padding: 4px 0; cursor: pointer; accent-color: var(--primary); }
+
+  .range-row { display: flex; align-items: center; gap: 8px; }
+  .range-row span { font-size: 0.78rem; color: var(--muted); white-space: nowrap; min-width: 28px; text-align: center; }
+
+  .btn-reset {
+    padding: 8px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-end;
+    transition: opacity 0.15s;
+  }
+  .btn-reset:hover { opacity: 0.85; }
+
+  .count-badge {
+    align-self: flex-end;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-bottom: 8px;
+    margin-left: auto;
+  }
+
+  /* ── CHART ── */
+  .chart-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .chart-section h2 { font-size: 0.9rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+  .chart-bars { display: flex; flex-direction: column; gap: 7px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 38px;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+  }
+  .bar-name { text-align: right; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { background: #e9ece9; border-radius: 6px; height: 14px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 6px; transition: width 0.4s ease; background: linear-gradient(90deg, var(--primary-light), var(--primary)); }
+  .bar-val   { font-weight: 700; color: var(--primary); font-size: 0.82rem; }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  thead th {
+    background: var(--primary);
+    color: #fff;
+    padding: 11px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th:hover { background: #245840; }
+  thead th .sort-icon { margin-left: 4px; opacity: 0.55; font-size: 0.7rem; }
+  thead th.sorted .sort-icon { opacity: 1; }
+
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--row-hover); }
+  tbody td { padding: 10px 12px; vertical-align: middle; }
+
+  .rank-cell { font-weight: 700; color: var(--muted); text-align: center; }
+  .rank-cell.gold   { color: #b7791f; }
+  .rank-cell.silver { color: #718096; }
+  .rank-cell.bronze { color: #975a16; }
+
+  .id-cell { font-family: monospace; font-size: 0.8rem; color: var(--muted); }
+  .name-cell { font-weight: 600; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-completed { background: var(--completed); color: #065f46; }
+  .badge-active    { background: var(--active);    color: #1e40af; }
+  .badge-disha     { background: var(--disha);     color: #92400e; }
+  .badge-sthira    { background: var(--sthira);    color: #5b21b6; }
+
+  .score-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: #e8f5ee;
+    color: var(--primary);
+    min-width: 44px;
+    text-align: center;
+  }
+  .score-pill.hi { background: var(--primary); color: #fff; }
+
+  .score-bar-cell { min-width: 90px; }
+  .mini-bar { height: 7px; border-radius: 4px; background: #e9ece9; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary-light), var(--primary)); }
+
+  .att-cell { text-align: center; }
+  .att-good { color: var(--primary); font-weight: 700; }
+  .att-ok   { color: #d97706; }
+
+  .outcome-cell { max-width: 170px; font-size: 0.8rem; color: var(--muted); }
+
+  .empty-row td { text-align: center; padding: 32px; color: var(--muted); font-style: italic; }
+
+  /* ── METHODOLOGY NOTE ── */
+  .note-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 20px;
+    font-size: 0.82rem;
+    color: #78350f;
+    line-height: 1.6;
+  }
+  .note-box strong { display: block; margin-bottom: 4px; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .controls { flex-direction: column; }
+    table { font-size: 0.78rem; }
+    thead th, tbody td { padding: 8px 8px; }
+    .outcome-cell { display: none; }
+    .score-bar-cell { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>BanyanRoots — Top 20 High-Potential Beneficiaries</h1>
+  <p>Ranked by combined technical readiness + mentorship potential proxy score (out of 10)</p>
+</header>
+
+<div class="container">
+
+  <!-- Stat cards -->
+  <div class="stats" id="stat-cards"></div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="ctrl-group">
+      <label>Search name / ID</label>
+      <input type="text" id="search" placeholder="e.g. Sunita or BRF-0019">
+    </div>
+    <div class="ctrl-group">
+      <label>Programme</label>
+      <select id="filter-prog">
+        <option value="">All</option>
+        <option value="Sthira">Sthira</option>
+        <option value="Disha">Disha</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>Status</label>
+      <select id="filter-status">
+        <option value="">All</option>
+        <option value="Completed">Completed</option>
+        <option value="Active">Active</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>Outcome</label>
+      <select id="filter-outcome">
+        <option value="">All outcomes</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>Min Combined Score: <span id="score-val">0.0</span></label>
+      <div class="range-row">
+        <span>0</span>
+        <input type="range" id="filter-score" min="0" max="10" step="0.1" value="0">
+        <span>10</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <label>Min Attendance %: <span id="att-val">0</span></label>
+      <div class="range-row">
+        <span>0</span>
+        <input type="range" id="filter-att" min="0" max="100" step="1" value="0">
+        <span>100</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <label>Age range</label>
+      <div class="range-row">
+        <input type="range" id="filter-age-min" min="15" max="60" step="1" value="15" style="min-width:80px">
+        <span id="age-min-val">15</span>–<span id="age-max-val">60</span>
+        <input type="range" id="filter-age-max" min="15" max="60" step="1" value="60" style="min-width:80px">
+      </div>
+    </div>
+    <button class="btn-reset" id="btn-reset">Reset Filters</button>
+    <div class="count-badge" id="count-badge">20 of 20 shown</div>
+  </div>
+
+  <!-- Bar chart -->
+  <div class="chart-section">
+    <h2>Combined Score by Candidate</h2>
+    <div class="chart-bars" id="chart-bars"></div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th data-col="rank">Rank <span class="sort-icon">↕</span></th>
+          <th data-col="id">ID <span class="sort-icon">↕</span></th>
+          <th data-col="name">Name <span class="sort-icon">↕</span></th>
+          <th data-col="age">Age <span class="sort-icon">↕</span></th>
+          <th data-col="programme">Programme <span class="sort-icon">↕</span></th>
+          <th data-col="status">Status <span class="sort-icon">↕</span></th>
+          <th data-col="attendance">Attend % <span class="sort-icon">↕</span></th>
+          <th data-col="outcome">Outcome <span class="sort-icon">↕</span></th>
+          <th data-col="techScore">Tech /10 <span class="sort-icon">↕</span></th>
+          <th data-col="mentorScore">Mentor /10 <span class="sort-icon">↕</span></th>
+          <th data-col="combinedScore" class="sorted">Combined /10 <span class="sort-icon">↓</span></th>
+          <th data-col="combinedScore" style="pointer-events:none;min-width:100px;font-size:0.72rem;opacity:0.8">Score Bar</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- Methodology note -->
+  <div class="note-box">
+    <strong>Scoring Methodology (proxy indicators — not final assessments)</strong>
+    <b>Technical Readiness:</b> Attendance 40% · Outcome quality 40% · Programme track 20% · Status bonus (capped 3 pts) &nbsp;|&nbsp;
+    <b>Mentorship Potential:</b> Attendance 30% · Outcome type 40% · Programme completion 20% · Age (life experience) 10% &nbsp;|&nbsp;
+    <b>Combined:</b> Average of Tech + Mentorship scores. Use to prioritise follow-up and further evaluation.
+  </div>
+
+</div>
+
+<script>
+const DATA = [
+  {rank:1,  id:'BRF-0019', name:'Sunita Naik',      age:40, programme:'Sthira', status:'Completed', attendance:91, outcome:'New collective member',  techScore:10.0, mentorScore:9.7, combinedScore:9.8},
+  {rank:2,  id:'BRF-0028', name:'Kavya Yadav',       age:45, programme:'Sthira', status:'Completed', attendance:88, outcome:'Active saver',            techScore:10.0, mentorScore:9.2, combinedScore:9.6},
+  {rank:3,  id:'BRF-0037', name:'Meena Rao',         age:29, programme:'Sthira', status:'Completed', attendance:91, outcome:'Active saver',            techScore:10.0, mentorScore:9.3, combinedScore:9.6},
+  {rank:4,  id:'BRF-0189', name:'Nasreen Biswas',    age:34, programme:'Sthira', status:'Completed', attendance:85, outcome:'Started home business',  techScore:10.0, mentorScore:9.1, combinedScore:9.6},
+  {rank:5,  id:'BRF-0206', name:'Anjali Rao',        age:33, programme:'Sthira', status:'Completed', attendance:91, outcome:'Active saver',            techScore:10.0, mentorScore:9.3, combinedScore:9.6},
+  {rank:6,  id:'BRF-0112', name:'Anjali Shetty',     age:17, programme:'Disha',  status:'Completed', attendance:81, outcome:'Further study',          techScore:10.0, mentorScore:8.9, combinedScore:9.4},
+  {rank:7,  id:'BRF-0085', name:'Divya Gowda',       age:28, programme:'Sthira', status:'Completed', attendance:90, outcome:'Took first loan',        techScore:10.0, mentorScore:8.8, combinedScore:9.4},
+  {rank:8,  id:'BRF-0027', name:'Tabassum Singh',    age:31, programme:'Sthira', status:'Completed', attendance:95, outcome:'Took first loan',        techScore:10.0, mentorScore:8.9, combinedScore:9.4},
+  {rank:9,  id:'BRF-0138', name:'Reshma Singh',      age:29, programme:'Sthira', status:'Completed', attendance:82, outcome:'Took first loan',        techScore:10.0, mentorScore:8.6, combinedScore:9.3},
+  {rank:10, id:'BRF-0070', name:'Pooja Nayak',       age:44, programme:'Sthira', status:'Completed', attendance:82, outcome:'Skills training complete',techScore:10.0, mentorScore:8.6, combinedScore:9.3},
+  {rank:11, id:'BRF-0057', name:'Sunita Rao',        age:44, programme:'Sthira', status:'Active',    attendance:97, outcome:'New collective member',  techScore:9.7,  mentorScore:8.9, combinedScore:9.3},
+  {rank:12, id:'BRF-0205', name:'Pooja Sharma',      age:47, programme:'Sthira', status:'Completed', attendance:83, outcome:'Took first loan',        techScore:10.0, mentorScore:8.6, combinedScore:9.3},
+  {rank:13, id:'BRF-0100', name:'Santosh Singh',     age:22, programme:'Disha',  status:'Active',    attendance:91, outcome:'Apprenticeship',         techScore:10.0, mentorScore:8.3, combinedScore:9.2},
+  {rank:14, id:'BRF-0121', name:'Asha Pillai',       age:36, programme:'Sthira', status:'Active',    attendance:90, outcome:'Started home business',  techScore:10.0, mentorScore:8.3, combinedScore:9.2},
+  {rank:15, id:'BRF-0125', name:'Divya Devi',        age:21, programme:'Disha',  status:'Active',    attendance:95, outcome:'Apprenticeship',         techScore:10.0, mentorScore:8.4, combinedScore:9.2},
+  {rank:16, id:'BRF-0103', name:'Meena Gowda',       age:45, programme:'Sthira', status:'Active',    attendance:94, outcome:'Active saver',           techScore:10.0, mentorScore:8.4, combinedScore:9.2},
+  {rank:17, id:'BRF-0190', name:'Roopa Reddy',       age:50, programme:'Sthira', status:'Active',    attendance:92, outcome:'Active saver',           techScore:9.9,  mentorScore:8.4, combinedScore:9.2},
+  {rank:18, id:'BRF-0182', name:'Nasreen Devi',      age:32, programme:'Sthira', status:'Completed', attendance:80, outcome:'Took first loan',        techScore:10.0, mentorScore:8.5, combinedScore:9.2},
+  {rank:19, id:'BRF-0192', name:'Tabassum Shetty',   age:47, programme:'Sthira', status:'Active',    attendance:95, outcome:'Active saver',           techScore:10.0, mentorScore:8.4, combinedScore:9.2},
+  {rank:20, id:'BRF-0166', name:'Nasreen Rao',       age:29, programme:'Sthira', status:'Active',    attendance:94, outcome:'Active saver',           techScore:10.0, mentorScore:8.4, combinedScore:9.2},
+];
+
+// ── populate outcome filter ──
+const outcomes = [...new Set(DATA.map(d => d.outcome))].sort();
+const outSel = document.getElementById('filter-outcome');
+outcomes.forEach(o => {
+  const opt = document.createElement('option');
+  opt.value = o; opt.textContent = o;
+  outSel.appendChild(opt);
+});
+
+// ── sort state ──
+let sortCol = 'combinedScore', sortDir = -1; // -1 = desc
+
+// ── filters ──
+function getFilters() {
+  return {
+    search:   document.getElementById('search').value.trim().toLowerCase(),
+    prog:     document.getElementById('filter-prog').value,
+    status:   document.getElementById('filter-status').value,
+    outcome:  document.getElementById('filter-outcome').value,
+    minScore: +document.getElementById('filter-score').value,
+    minAtt:   +document.getElementById('filter-att').value,
+    ageMin:   +document.getElementById('filter-age-min').value,
+    ageMax:   +document.getElementById('filter-age-max').value,
+  };
+}
+
+function applyFilters(data) {
+  const f = getFilters();
+  return data.filter(d =>
+    (!f.search  || d.name.toLowerCase().includes(f.search) || d.id.toLowerCase().includes(f.search)) &&
+    (!f.prog    || d.programme === f.prog) &&
+    (!f.status  || d.status === f.status) &&
+    (!f.outcome || d.outcome === f.outcome) &&
+    d.combinedScore >= f.minScore &&
+    d.attendance    >= f.minAtt &&
+    d.age >= f.ageMin && d.age <= f.ageMax
+  );
+}
+
+function applySortFilter() {
+  let rows = applyFilters([...DATA]);
+  rows.sort((a, b) => {
+    const av = a[sortCol], bv = b[sortCol];
+    if (typeof av === 'number') return sortDir * (av - bv);
+    return sortDir * String(av).localeCompare(String(bv));
+  });
+  return rows;
+}
+
+// ── stat cards ──
+function renderStats(rows) {
+  const cards = [
+    { label: 'Candidates shown',    value: rows.length,
+      sub: `of ${DATA.length} total` },
+    { label: 'Avg combined score',  value: rows.length ? (rows.reduce((s,d)=>s+d.combinedScore,0)/rows.length).toFixed(2) : '—',
+      sub: 'out of 10' },
+    { label: 'Avg attendance',      value: rows.length ? Math.round(rows.reduce((s,d)=>s+d.attendance,0)/rows.length)+'%' : '—',
+      sub: 'across shown candidates' },
+    { label: 'Completed',           value: rows.filter(d=>d.status==='Completed').length,
+      sub: 'programme completions' },
+    { label: 'Active',              value: rows.filter(d=>d.status==='Active').length,
+      sub: 'currently in programme' },
+    { label: 'Avg age',             value: rows.length ? Math.round(rows.reduce((s,d)=>s+d.age,0)/rows.length) : '—',
+      sub: 'years' },
+  ];
+  const el = document.getElementById('stat-cards');
+  el.innerHTML = cards.map(c => `
+    <div class="stat-card">
+      <div class="label">${c.label}</div>
+      <div class="value">${c.value}</div>
+      <div class="sub">${c.sub}</div>
+    </div>`).join('');
+}
+
+// ── bar chart ──
+function renderChart(rows) {
+  const bars = document.getElementById('chart-bars');
+  if (!rows.length) { bars.innerHTML = '<em style="color:#aaa;font-size:0.85rem">No candidates match current filters.</em>'; return; }
+  const max = 10;
+  bars.innerHTML = rows.map(d => `
+    <div class="bar-row">
+      <div class="bar-name" title="${d.name}">${d.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(d.combinedScore/max*100).toFixed(1)}%"></div>
+      </div>
+      <div class="bar-val">${d.combinedScore.toFixed(1)}</div>
+    </div>`).join('');
+}
+
+// ── table ──
+function rankClass(r) {
+  if (r === 1) return 'rank-cell gold';
+  if (r === 2) return 'rank-cell silver';
+  if (r === 3) return 'rank-cell bronze';
+  return 'rank-cell';
+}
+function rankEmoji(r) {
+  if (r === 1) return '🥇';
+  if (r === 2) return '🥈';
+  if (r === 3) return '🥉';
+  return r;
+}
+function scoreClass(s) { return s >= 9.5 ? 'score-pill hi' : 'score-pill'; }
+
+function renderTable(rows) {
+  const tbody = document.getElementById('table-body');
+  document.getElementById('count-badge').textContent = `${rows.length} of ${DATA.length} shown`;
+  if (!rows.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="12">No candidates match the current filters.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(d => `
+    <tr>
+      <td class="${rankClass(d.rank)}">${rankEmoji(d.rank)}</td>
+      <td class="id-cell">${d.id}</td>
+      <td class="name-cell">${d.name}</td>
+      <td style="text-align:center">${d.age}</td>
+      <td><span class="badge badge-${d.programme.toLowerCase()}">${d.programme}</span></td>
+      <td><span class="badge badge-${d.status.toLowerCase()}">${d.status}</span></td>
+      <td class="att-cell ${d.attendance >= 90 ? 'att-good' : 'att-ok'}">${d.attendance}%</td>
+      <td class="outcome-cell">${d.outcome}</td>
+      <td style="text-align:center"><span class="${scoreClass(d.techScore)}">${d.techScore.toFixed(1)}</span></td>
+      <td style="text-align:center"><span class="${scoreClass(d.mentorScore)}">${d.mentorScore.toFixed(1)}</span></td>
+      <td style="text-align:center"><span class="${scoreClass(d.combinedScore)}">${d.combinedScore.toFixed(1)}</span></td>
+      <td class="score-bar-cell">
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${(d.combinedScore/10*100).toFixed(1)}%"></div></div>
+      </td>
+    </tr>`).join('');
+}
+
+// ── update sort header icons ──
+function updateSortHeaders() {
+  document.querySelectorAll('thead th[data-col]').forEach(th => {
+    const icon = th.querySelector('.sort-icon');
+    if (!icon) return;
+    if (th.dataset.col === sortCol) {
+      th.classList.add('sorted');
+      icon.textContent = sortDir === 1 ? '↑' : '↓';
+    } else {
+      th.classList.remove('sorted');
+      icon.textContent = '↕';
+    }
+  });
+}
+
+// ── main render ──
+function render() {
+  const rows = applySortFilter();
+  renderStats(rows);
+  renderChart(rows);
+  renderTable(rows);
+  updateSortHeaders();
+}
+
+// ── sort click ──
+document.querySelectorAll('thead th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (sortCol === col) sortDir *= -1;
+    else { sortCol = col; sortDir = -1; }
+    render();
+  });
+});
+
+// ── range labels ──
+document.getElementById('filter-score').addEventListener('input', function() {
+  document.getElementById('score-val').textContent = (+this.value).toFixed(1);
+  render();
+});
+document.getElementById('filter-att').addEventListener('input', function() {
+  document.getElementById('att-val').textContent = this.value;
+  render();
+});
+document.getElementById('filter-age-min').addEventListener('input', function() {
+  const max = +document.getElementById('filter-age-max').value;
+  if (+this.value > max) this.value = max;
+  document.getElementById('age-min-val').textContent = this.value;
+  render();
+});
+document.getElementById('filter-age-max').addEventListener('input', function() {
+  const min = +document.getElementById('filter-age-min').value;
+  if (+this.value < min) this.value = min;
+  document.getElementById('age-max-val').textContent = this.value;
+  render();
+});
+
+// ── other filter controls ──
+['search','filter-prog','filter-status','filter-outcome'].forEach(id => {
+  document.getElementById(id).addEventListener('input', render);
+});
+
+// ── reset ──
+document.getElementById('btn-reset').addEventListener('click', () => {
+  document.getElementById('search').value = '';
+  document.getElementById('filter-prog').value = '';
+  document.getElementById('filter-status').value = '';
+  document.getElementById('filter-outcome').value = '';
+  document.getElementById('filter-score').value = 0;
+  document.getElementById('filter-att').value = 0;
+  document.getElementById('filter-age-min').value = 15;
+  document.getElementById('filter-age-max').value = 60;
+  document.getElementById('score-val').textContent = '0.0';
+  document.getElementById('att-val').textContent = '0';
+  document.getElementById('age-min-val').textContent = '15';
+  document.getElementById('age-max-val').textContent = '60';
+  sortCol = 'combinedScore'; sortDir = -1;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
